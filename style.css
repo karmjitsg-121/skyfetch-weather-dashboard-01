@@ -28,6 +28,7 @@ button {
   background: #333;
   color: white;
   cursor: pointer;
+  transition: 0.3s ease;
 }
 
 button:hover {
@@ -60,8 +61,56 @@ button:hover {
   background: #f0f8ff;
 }
 
+/* ========================= */
+/* 🔥 PART 4 - RECENT SEARCH */
+/* ========================= */
+
+.recent-container {
+  margin-top: 30px;
+}
+
+.recent-container h3 {
+  color: white;
+  margin-bottom: 10px;
+}
+
+#recent-searches {
+  margin-bottom: 10px;
+}
+
+.recent-btn {
+  margin: 5px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: white;
+  color: #333;
+  font-size: 14px;
+  transition: 0.3s ease;
+}
+
+.recent-btn:hover {
+  background: #333;
+  color: white;
+}
+
+#clear-history {
+  background: #ff4d4d;
+  color: white;
+  font-size: 14px;
+}
+
+#clear-history:hover {
+  background: #cc0000;
+}
+
+/* ========================= */
+
 @media (max-width: 600px) {
   .forecast-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  input {
+    width: 150px;
   }
 }
