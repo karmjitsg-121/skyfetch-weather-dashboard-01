@@ -2,11 +2,21 @@ function WeatherApp() {
   this.searchInput = document.getElementById("search-input");
   this.searchBtn = document.getElementById("search-btn");
   this.weatherContainer = document.getElementById("weather-container");
+  this.recentContainer = document.getElementById("recent-searches");
+  this.clearBtn = document.getElementById("clear-history");
+
   this.apiKey = "1a32acdcd4beaeb8f5220cb47579d176";
+
+  this.recentCities =
+    JSON.parse(localStorage.getItem("recentCities")) || [];
 }
 
 WeatherApp.prototype.init = function () {
   this.searchBtn.addEventListener("click", this.handleSearch.bind(this));
+  this.clearBtn.addEventListener("click", this.clearHistory.bind(this));
+
+  this.displayRecentCities();
+  this.autoLoadLastCity();
   this.showWelcome();
 };
 
@@ -20,7 +30,9 @@ WeatherApp.prototype.showWelcome = function () {
 WeatherApp.prototype.handleSearch = function () {
   const city = this.searchInput.value.trim();
   if (!city) return;
+
   this.getWeather(city);
+  this.searchInput.value = "";
 };
 
 WeatherApp.prototype.getWeather = async function (city) {
@@ -49,6 +61,11 @@ WeatherApp.prototype.getWeather = async function (city) {
 
     const processedForecast = this.processForecastData(forecastData.list);
     this.displayForecast(processedForecast);
+
+    // ✅ SAVE TO LOCAL STORAGE
+    this.saveRecentCity(city);
+    this.displayRecentCities();
+    localStorage.setItem("lastCity", city);
 
   } catch (error) {
     this.showError(error.message);
@@ -102,6 +119,63 @@ WeatherApp.prototype.showError = function (message) {
     <p style="color:red;">${message}</p>
   `;
 };
+
+
+
+// ================= PART 4 LOCAL STORAGE =================
+
+// Save recent city
+WeatherApp.prototype.saveRecentCity = function (city) {
+  city = city.toLowerCase();
+
+  this.recentCities = this.recentCities.filter(c => c !== city);
+  this.recentCities.unshift(city);
+
+  if (this.recentCities.length > 5) {
+    this.recentCities.pop();
+  }
+
+  localStorage.setItem(
+    "recentCities",
+    JSON.stringify(this.recentCities)
+  );
+};
+
+// Display recent cities
+WeatherApp.prototype.displayRecentCities = function () {
+  this.recentContainer.innerHTML = "";
+
+  this.recentCities.forEach(city => {
+    const btn = document.createElement("button");
+    btn.textContent = city;
+    btn.classList.add("recent-btn");
+
+    btn.addEventListener("click", () => {
+      this.getWeather(city);
+    });
+
+    this.recentContainer.appendChild(btn);
+  });
+};
+
+// Clear history
+WeatherApp.prototype.clearHistory = function () {
+  localStorage.removeItem("recentCities");
+  this.recentCities = [];
+  this.displayRecentCities();
+};
+
+// Auto load last searched city
+WeatherApp.prototype.autoLoadLastCity = function () {
+  const lastCity = localStorage.getItem("lastCity");
+  if (lastCity) {
+    this.getWeather(lastCity);
+  }
+};
+
+
+
+// ================= START APP =================
 
 const app = new WeatherApp();
 app.init();
